@@ -94,6 +94,10 @@
 
     <!-- What\'s New -->
     <string name="whatsnew_title">What\'s new</string>
+    <string name="whatsnew_v190_title">Version 1.9.0</string>
+    <string name="whatsnew_v190_1">Work: one-off tasks with a fixed amount — the Work tab in a student\'s profile</string>
+    <string name="whatsnew_v190_2">Work is counted in earnings and debts</string>
+
     <string name="whatsnew_v180_title">Version 1.8.0</string>
     <string name="whatsnew_v180_1">Schedule slots can be edited — tap a slot</string>
     <string name="whatsnew_v180_2">Duplicate slots are no longer allowed</string>

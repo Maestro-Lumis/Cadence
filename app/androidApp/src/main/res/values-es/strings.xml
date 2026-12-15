@@ -94,6 +94,10 @@
 
     <!-- What\'s New -->
     <string name="whatsnew_title">Novedades</string>
+    <string name="whatsnew_v190_title">Versión 1.9.0</string>
+    <string name="whatsnew_v190_1">Trabajos: tareas puntuales con monto fijo — pestaña Trabajos en el perfil del alumno</string>
+    <string name="whatsnew_v190_2">Los trabajos se cuentan en ingresos y deudas</string>
+
     <string name="whatsnew_v180_title">Versión 1.8.0</string>
     <string name="whatsnew_v180_1">Los horarios se pueden editar: toca un horario</string>
     <string name="whatsnew_v180_2">Ya no se pueden crear horarios duplicados</string>
