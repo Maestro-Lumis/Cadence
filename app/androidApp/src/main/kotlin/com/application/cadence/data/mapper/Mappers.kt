@@ -5,9 +5,11 @@ import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.Schedule
 import com.application.cadence.core.Student
 import com.application.cadence.core.Weekday
+import com.application.cadence.core.Work
 import com.application.cadence.data.local.LessonEntity
 import com.application.cadence.data.local.ScheduleEntity
 import com.application.cadence.data.local.StudentEntity
+import com.application.cadence.data.local.WorkEntity
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -60,6 +62,24 @@ fun Lesson.toEntity() = LessonEntity(
     packageId = packageId,
     paid = paid,
     groupId = groupId
+)
+
+fun WorkEntity.toDomain() = Work(
+    id = id,
+    studentId = studentId,
+    date = LocalDate.parse(date),
+    description = description,
+    amount = amount,
+    paid = paid
+)
+
+fun Work.toEntity() = WorkEntity(
+    id = id,
+    studentId = studentId,
+    date = date.toString(),
+    description = description,
+    amount = amount,
+    paid = paid
 )
 
 fun ScheduleEntity.toDomain() = Schedule(

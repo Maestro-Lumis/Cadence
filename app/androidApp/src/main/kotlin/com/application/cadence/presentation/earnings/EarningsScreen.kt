@@ -158,8 +158,12 @@ private fun EarningsRow(row: EarningsRowUi, onClick: () -> Unit) {
     ) {
         Column {
             Text(row.name, style = MaterialTheme.typography.bodyMedium)
+            val counts = listOfNotNull(
+                row.heldCount.takeIf { it > 0 }?.let { stringResource(R.string.earnings_lessons, it) },
+                row.workCount.takeIf { it > 0 }?.let { stringResource(R.string.earnings_works, it) }
+            ).joinToString(" · ")
             Text(
-                stringResource(R.string.earnings_lessons, row.heldCount) + " · ${row.earned} ₽" +
+                "$counts · ${row.earned} ₽" +
                     if (row.debt > 0) " · " + stringResource(R.string.earnings_debt_label, row.debt) else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (row.debt > 0) Color(0xFF995A1D) else MaterialTheme.colorScheme.onSurfaceVariant

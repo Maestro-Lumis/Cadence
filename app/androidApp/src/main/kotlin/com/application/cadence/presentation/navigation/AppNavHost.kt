@@ -136,7 +136,7 @@ fun AppNavHost(app: CadenceApplication) {
                 )
             }
             composable<ProfileRoute> {
-                val factory = ProfileViewModelFactory(app, app.studentRepository, app.lessonRepository, app.dateProvider)
+                val factory = ProfileViewModelFactory(app, app.studentRepository, app.lessonRepository, app.workRepository, app.dateProvider)
                 ProfileScreen(
                     viewModel = viewModel(factory = factory),
                     onDebts = { navController.navigate(DebtsRoute) },
@@ -149,7 +149,7 @@ fun AppNavHost(app: CadenceApplication) {
                 SettingsScreen(onBack = { navController.popBackStack() })
             }
             composable<DebtsRoute> {
-                val factory = DebtsViewModelFactory(app.lessonRepository, app.studentRepository)
+                val factory = DebtsViewModelFactory(app.lessonRepository, app.workRepository, app.studentRepository)
                 DebtsScreen(
                     viewModel = viewModel(factory = factory),
                     onBack = { navController.popBackStack() },
@@ -157,7 +157,7 @@ fun AppNavHost(app: CadenceApplication) {
                 )
             }
             composable<EarningsRoute> {
-                val factory = EarningsViewModelFactory(app, app.studentRepository, app.lessonRepository, app.dateProvider)
+                val factory = EarningsViewModelFactory(app, app.studentRepository, app.lessonRepository, app.workRepository, app.dateProvider)
                 EarningsScreen(
                     viewModel = viewModel(factory = factory),
                     onBack = { navController.popBackStack() },
@@ -172,7 +172,7 @@ fun AppNavHost(app: CadenceApplication) {
             }
             composable<StudentProfileRoute> { backStackEntry ->
                 val route: StudentProfileRoute = backStackEntry.toRoute()
-                val factory = StudentProfileViewModelFactory(route.studentId, app.lessonRepository, app.studentRepository, app.scheduleRepository)
+                val factory = StudentProfileViewModelFactory(route.studentId, app.lessonRepository, app.studentRepository, app.scheduleRepository, app.workRepository)
                 StudentProfileScreen(
                     viewModel = viewModel(factory = factory),
                     onBack = { navController.popBackStack() },

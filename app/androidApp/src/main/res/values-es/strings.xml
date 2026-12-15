@@ -28,6 +28,10 @@
         <item quantity="one">clase</item>
         <item quantity="other">clases</item>
     </plurals>
+    <plurals name="works_count">
+        <item quantity="one">trabajo</item>
+        <item quantity="other">trabajos</item>
+    </plurals>
 
     <!-- Lesson statuses -->
     <string name="status_held">Realizada</string>
@@ -201,7 +205,7 @@
     <string name="debts_title">Deudas</string>
     <string name="debts_empty">Sin deudas</string>
     <string name="debts_confirm_title">¿Marcar como pagadas?</string>
-    <string name="debts_confirm_body">%1$d %2$s serán marcadas como pagadas.</string>
+    <string name="debts_confirm_body">%1$s se marcarán como pagados.</string>
 
     <!-- Earnings -->
     <string name="earnings_title">Ganancias</string>
@@ -210,6 +214,20 @@
     <string name="earnings_debt">Deuda</string>
     <string name="earnings_empty">No hay clases en este período</string>
     <string name="earnings_lessons">%d cl.</string>
+    <string name="earnings_works">%d trab.</string>
+
+    <!-- Works -->
+    <string name="sprofile_tab_works">Trabajos</string>
+    <string name="sprofile_no_works">Aún no hay trabajos</string>
+    <string name="work_add">+ Agregar trabajo</string>
+    <string name="work_new_title">Nuevo trabajo</string>
+    <string name="work_edit_title">Trabajo</string>
+    <string name="work_description">Qué se hizo</string>
+    <string name="work_amount">Monto, ₽</string>
+    <string name="work_date">Fecha</string>
+    <string name="work_paid">Pagado</string>
+    <string name="work_err_description">Describe el trabajo</string>
+    <string name="work_err_amount">Indica el monto</string>
     <string name="earnings_debt_label">deuda %d ₽</string>
 
     <!-- Report -->

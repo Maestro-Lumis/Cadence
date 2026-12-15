@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.StudentRepository
+import com.application.cadence.core.WorkRepository
 import com.application.cadence.presentation.common.DateProvider
 import com.application.cadence.presentation.common.monthBounds
 import com.application.cadence.presentation.common.monthGenitive
@@ -22,6 +23,7 @@ data class EarningsRowUi(
     val studentId: Long,
     val name: String,
     val heldCount: Int,
+    val workCount: Int,
     val earned: Int,
     val paid: Int,
     val debt: Int
@@ -39,6 +41,7 @@ class EarningsViewModel(
     private val ctx: Context,
     studentRepository: StudentRepository,
     lessonRepository: LessonRepository,
+    workRepository: WorkRepository,
     dateProvider: DateProvider
 ) : ViewModel() {
 
@@ -67,21 +70,26 @@ class EarningsViewModel(
     val uiState: StateFlow<EarningsUi> = combine(
         studentRepository.observeAll(),
         lessonRepository.observeAll(),
+        workRepository.observeAll(),
         _from,
         _to
-    ) { students, lessons, from, to ->
+    ) { students, lessons, allWorks, from, to ->
         val byStudent = lessons.groupBy { it.studentId }
+        val worksByStudent = allWorks.filter { it.date >= from && it.date <= to }.groupBy { it.studentId }
         val rows = students.mapNotNull { student ->
             val held = byStudent[student.id].orEmpty()
                 .filter { it.status == LessonStatus.HELD && it.date >= from && it.date <= to }
-            if (held.isEmpty()) return@mapNotNull null
+            val works = worksByStudent[student.id].orEmpty()
+            if (held.isEmpty() && works.isEmpty()) return@mapNotNull null
 
-            val earned = held.sumOf { (student.hourlyRate * it.durationMinutes) / 60 }
-            val paid = held.filter { it.paid }.sumOf { (student.hourlyRate * it.durationMinutes) / 60 }
+            val earned = held.sumOf { (student.hourlyRate * it.durationMinutes) / 60 } + works.sumOf { it.amount }
+            val paid = held.filter { it.paid }.sumOf { (student.hourlyRate * it.durationMinutes) / 60 } +
+                works.filter { it.paid }.sumOf { it.amount }
             EarningsRowUi(
                 studentId = student.id,
                 name = student.name,
                 heldCount = held.size,
+                workCount = works.size,
                 earned = earned,
                 paid = paid,
                 debt = earned - paid
@@ -112,10 +120,11 @@ class EarningsViewModelFactory(
     private val ctx: Context,
     private val studentRepository: StudentRepository,
     private val lessonRepository: LessonRepository,
+    private val workRepository: WorkRepository,
     private val dateProvider: DateProvider
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return EarningsViewModel(ctx, studentRepository, lessonRepository, dateProvider) as T
+        return EarningsViewModel(ctx, studentRepository, lessonRepository, workRepository, dateProvider) as T
     }
 }

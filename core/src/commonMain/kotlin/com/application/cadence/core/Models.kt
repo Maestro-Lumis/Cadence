@@ -45,3 +45,13 @@ data class Lesson(
     val paid: Boolean = false,
     val groupId: Long? = null
 )
+
+@Serializable
+data class Work(
+    val id: Long,
+    val studentId: Long,
+    val date: LocalDate,
+    val description: String,
+    val amount: Int,
+    val paid: Boolean = false
+)

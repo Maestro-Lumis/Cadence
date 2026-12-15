@@ -3,6 +3,7 @@ package com.application.cadence.data.repository
 import com.application.cadence.data.local.LessonDao
 import com.application.cadence.data.local.ScheduleDao
 import com.application.cadence.data.local.StudentDao
+import com.application.cadence.data.local.WorkDao
 import com.application.cadence.data.mapper.toDomain
 import com.application.cadence.data.mapper.toEntity
 import com.application.cadence.core.Lesson
@@ -12,6 +13,8 @@ import com.application.cadence.core.ScheduleRepository
 import com.application.cadence.core.Student
 import com.application.cadence.core.StudentRepository
 import com.application.cadence.core.Weekday
+import com.application.cadence.core.Work
+import com.application.cadence.core.WorkRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
@@ -94,4 +97,17 @@ class ScheduleRepositoryImpl(private val dao: ScheduleDao) : ScheduleRepository 
     override suspend fun update(schedule: Schedule) = dao.update(schedule.toEntity())
     override suspend fun delete(scheduleId: Long) = dao.deleteById(scheduleId)
     override suspend fun deleteByStudent(studentId: Long) = dao.deleteByStudent(studentId)
+}
+
+class WorkRepositoryImpl(private val dao: WorkDao) : WorkRepository {
+    override fun observeAll(): Flow<List<Work>> =
+        dao.observeAll().map { list -> list.map { it.toDomain() } }
+
+    override fun observeByStudent(studentId: Long): Flow<List<Work>> =
+        dao.observeByStudent(studentId).map { list -> list.map { it.toDomain() } }
+
+    override suspend fun add(work: Work) = dao.insert(work.toEntity())
+    override suspend fun update(work: Work) = dao.update(work.toEntity())
+    override suspend fun delete(workId: Long) = dao.deleteById(workId)
+    override suspend fun markStudentPaid(studentId: Long) = dao.markStudentPaid(studentId)
 }

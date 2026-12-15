@@ -8,12 +8,15 @@ import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.ScheduleRepository
 import com.application.cadence.core.StudentRepository
+import com.application.cadence.core.Work
+import com.application.cadence.core.WorkRepository
 import com.application.cadence.presentation.common.MSK
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
@@ -25,23 +28,28 @@ data class StudentProfileUi(
     val totalLessons: Int,
     val heldLessons: Int,
     val unpaidLessons: Int,
+    val unpaidWorks: Int,
     val unpaidTotal: Int,
-    val history: List<Lesson>
+    val history: List<Lesson>,
+    val works: List<Work>
 )
 
 class StudentProfileViewModel(
     private val studentId: Long,
     private val studentRepository: StudentRepository,
     private val lessonRepository: LessonRepository,
-    private val scheduleRepository: ScheduleRepository
+    private val scheduleRepository: ScheduleRepository,
+    private val workRepository: WorkRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<StudentProfileUi?> = combine(
         studentRepository.observeById(studentId),
-        lessonRepository.observeByStudent(studentId)
-    ) { student, lessons ->
+        lessonRepository.observeByStudent(studentId),
+        workRepository.observeByStudent(studentId)
+    ) { student, lessons, works ->
         student?.let {
             val unpaid = lessons.filter { l -> l.status == LessonStatus.HELD && !l.paid }
+            val unpaidWorks = works.filter { w -> !w.paid }
             StudentProfileUi(
                 studentName = it.name,
                 course = it.course,
@@ -50,11 +58,31 @@ class StudentProfileViewModel(
                 totalLessons = lessons.size,
                 heldLessons = lessons.count { l -> l.status == LessonStatus.HELD },
                 unpaidLessons = unpaid.size,
-                unpaidTotal = unpaid.sumOf { l -> (it.hourlyRate * l.durationMinutes) / 60 },
-                history = lessons.sortedByDescending { l -> l.date }
+                unpaidWorks = unpaidWorks.size,
+                unpaidTotal = unpaid.sumOf { l -> (it.hourlyRate * l.durationMinutes) / 60 } + unpaidWorks.sumOf { w -> w.amount },
+                history = lessons.sortedByDescending { l -> l.date },
+                works = works
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun saveWork(existing: Work?, date: LocalDate, description: String, amount: Int, paid: Boolean) {
+        viewModelScope.launch {
+            if (existing == null) {
+                workRepository.add(Work(0, studentId, date, description, amount, paid))
+            } else {
+                workRepository.update(existing.copy(date = date, description = description, amount = amount, paid = paid))
+            }
+        }
+    }
+
+    fun deleteWork(workId: Long) {
+        viewModelScope.launch { workRepository.delete(workId) }
+    }
+
+    fun markWorkPaid(work: Work) {
+        viewModelScope.launch { workRepository.update(work.copy(paid = true)) }
+    }
 
     fun markPaid(lessonId: Long) {
         viewModelScope.launch {
@@ -66,6 +94,7 @@ class StudentProfileViewModel(
     fun markAllPaid() {
         viewModelScope.launch {
             lessonRepository.markStudentDebtsPaid(studentId)
+            workRepository.markStudentPaid(studentId)
         }
     }
 
@@ -98,10 +127,11 @@ class StudentProfileViewModelFactory(
     private val studentId: Long,
     private val lessonRepository: LessonRepository,
     private val studentRepository: StudentRepository,
-    private val scheduleRepository: ScheduleRepository
+    private val scheduleRepository: ScheduleRepository,
+    private val workRepository: WorkRepository
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return StudentProfileViewModel(studentId, studentRepository, lessonRepository, scheduleRepository) as T
+        return StudentProfileViewModel(studentId, studentRepository, lessonRepository, scheduleRepository, workRepository) as T
     }
 }

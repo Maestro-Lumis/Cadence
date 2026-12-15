@@ -103,14 +103,49 @@ interface ScheduleDao {
     @Query("DELETE FROM schedules WHERE studentId = :studentId") suspend fun deleteByStudent(studentId: Long)
 }
 
+@Dao
+interface WorkDao {
+    @Query("SELECT * FROM works ORDER BY date DESC, id DESC")
+    fun observeAll(): Flow<List<WorkEntity>>
+
+    @Query("SELECT * FROM works WHERE studentId = :studentId ORDER BY date DESC, id DESC")
+    fun observeByStudent(studentId: Long): Flow<List<WorkEntity>>
+
+    @Query("SELECT * FROM works") suspend fun getAll(): List<WorkEntity>
+
+    @Insert suspend fun insert(w: WorkEntity): Long
+    @Update suspend fun update(w: WorkEntity)
+    @Query("DELETE FROM works WHERE id = :id") suspend fun deleteById(id: Long)
+
+    @Query("UPDATE works SET paid = 1 WHERE studentId = :studentId AND paid = 0")
+    suspend fun markStudentPaid(studentId: Long)
+}
+
 @Database(
-    entities = [StudentEntity::class, LessonEntity::class, ScheduleEntity::class],
-    version = 9
+    entities = [StudentEntity::class, LessonEntity::class, ScheduleEntity::class, WorkEntity::class],
+    version = 10
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studentDao(): StudentDao
     abstract fun lessonDao(): LessonDao
     abstract fun scheduleDao(): ScheduleDao
+    abstract fun workDao(): WorkDao
+}
+
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `works` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`studentId` INTEGER NOT NULL, " +
+                "`date` TEXT NOT NULL, " +
+                "`description` TEXT NOT NULL, " +
+                "`amount` INTEGER NOT NULL, " +
+                "`paid` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`studentId`) REFERENCES `students`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_works_studentId` ON `works` (`studentId`)")
+    }
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {

@@ -36,6 +36,15 @@ interface LessonRepository {
 
 
 
+interface WorkRepository {
+    fun observeAll(): Flow<List<Work>>
+    fun observeByStudent(studentId: Long): Flow<List<Work>>
+    suspend fun add(work: Work): Long
+    suspend fun update(work: Work)
+    suspend fun delete(workId: Long)
+    suspend fun markStudentPaid(studentId: Long)
+}
+
 interface ScheduleRepository {
     fun observeByStudent(studentId: Long): Flow<List<Schedule>>
     suspend fun add(schedule: Schedule): Long

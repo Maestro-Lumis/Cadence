@@ -34,6 +34,12 @@
         <item quantity="many">уроков</item>
         <item quantity="other">уроков</item>
     </plurals>
+    <plurals name="works_count">
+        <item quantity="one">работа</item>
+        <item quantity="few">работы</item>
+        <item quantity="many">работ</item>
+        <item quantity="other">работ</item>
+    </plurals>
 
     <!-- Lesson statuses -->
     <string name="status_held">Проведён</string>
@@ -207,7 +213,7 @@
     <string name="debts_title">Долги</string>
     <string name="debts_empty">Долгов нет</string>
     <string name="debts_confirm_title">Отметить оплаченными?</string>
-    <string name="debts_confirm_body">%1$d %2$s станут оплаченными.</string>
+    <string name="debts_confirm_body">%1$s станут оплаченными.</string>
 
     <!-- Earnings -->
     <string name="earnings_title">Заработок</string>
@@ -216,6 +222,20 @@
     <string name="earnings_debt">Долг</string>
     <string name="earnings_empty">За период занятий нет</string>
     <string name="earnings_lessons">%d зан.</string>
+    <string name="earnings_works">%d раб.</string>
+
+    <!-- Works -->
+    <string name="sprofile_tab_works">Работы</string>
+    <string name="sprofile_no_works">Работ пока нет</string>
+    <string name="work_add">+ Добавить работу</string>
+    <string name="work_new_title">Новая работа</string>
+    <string name="work_edit_title">Работа</string>
+    <string name="work_description">Что сделано</string>
+    <string name="work_amount">Сумма, ₽</string>
+    <string name="work_date">Дата</string>
+    <string name="work_paid">Оплачена</string>
+    <string name="work_err_description">Опиши работу</string>
+    <string name="work_err_amount">Укажи сумму</string>
     <string name="earnings_debt_label">долг %d ₽</string>
 
     <!-- Report -->

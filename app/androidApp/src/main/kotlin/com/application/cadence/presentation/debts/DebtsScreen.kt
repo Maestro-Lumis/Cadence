@@ -45,7 +45,7 @@ fun DebtsScreen(
         AlertDialog(
             onDismissRequest = { payConfirm = null },
             title = { Text(stringResource(R.string.debts_confirm_title)) },
-            text = { Text(stringResource(R.string.debts_confirm_body, debt.unpaidCount, pluralStringResource(R.plurals.lessons_count, debt.unpaidCount))) },
+            text = { Text(stringResource(R.string.debts_confirm_body, debtSummary(debt))) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.markPaid(debt.studentId)
@@ -93,6 +93,12 @@ fun DebtsScreen(
 }
 
 @Composable
+private fun debtSummary(debt: DebtRowUi): String = listOfNotNull(
+    debt.unpaidCount.takeIf { it > 0 }?.let { "$it ${pluralStringResource(R.plurals.lessons_count, it)}" },
+    debt.unpaidWorks.takeIf { it > 0 }?.let { "$it ${pluralStringResource(R.plurals.works_count, it)}" }
+).joinToString(", ")
+
+@Composable
 private fun DebtRow(debt: DebtRowUi, onOpen: () -> Unit, onPay: () -> Unit) {
     Row(
         modifier = Modifier
@@ -105,7 +111,7 @@ private fun DebtRow(debt: DebtRowUi, onOpen: () -> Unit, onPay: () -> Unit) {
         Column(modifier = Modifier.clickable { onOpen() }) {
             Text(debt.name, style = MaterialTheme.typography.bodyMedium)
             Text(
-                "${debt.unpaidCount} ${pluralStringResource(R.plurals.lessons_count, debt.unpaidCount)} · с ${debt.oldestDate}",
+                "${debtSummary(debt)} · с ${debt.oldestDate}",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color(0xFF995A1D)
             )

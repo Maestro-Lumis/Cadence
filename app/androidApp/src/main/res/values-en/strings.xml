@@ -28,6 +28,10 @@
         <item quantity="one">lesson</item>
         <item quantity="other">lessons</item>
     </plurals>
+    <plurals name="works_count">
+        <item quantity="one">work item</item>
+        <item quantity="other">work items</item>
+    </plurals>
 
     <!-- Lesson statuses -->
     <string name="status_held">Held</string>
@@ -201,7 +205,7 @@
     <string name="debts_title">Debts</string>
     <string name="debts_empty">No debts</string>
     <string name="debts_confirm_title">Mark as paid?</string>
-    <string name="debts_confirm_body">%1$d %2$s will be marked paid.</string>
+    <string name="debts_confirm_body">%1$s will be marked paid.</string>
 
     <!-- Earnings -->
     <string name="earnings_title">Earnings</string>
@@ -210,6 +214,20 @@
     <string name="earnings_debt">Debt</string>
     <string name="earnings_empty">No lessons in this period</string>
     <string name="earnings_lessons">%d les.</string>
+    <string name="earnings_works">%d work</string>
+
+    <!-- Works -->
+    <string name="sprofile_tab_works">Work</string>
+    <string name="sprofile_no_works">No work yet</string>
+    <string name="work_add">+ Add work</string>
+    <string name="work_new_title">New work</string>
+    <string name="work_edit_title">Work</string>
+    <string name="work_description">What was done</string>
+    <string name="work_amount">Amount, ₽</string>
+    <string name="work_date">Date</string>
+    <string name="work_paid">Paid</string>
+    <string name="work_err_description">Describe the work</string>
+    <string name="work_err_amount">Enter an amount</string>
     <string name="earnings_debt_label">debt %d ₽</string>
 
     <!-- Report -->

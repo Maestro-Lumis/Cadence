@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.application.cadence.R
 import com.application.cadence.core.Lesson
 import com.application.cadence.core.LessonStatus
+import com.application.cadence.core.Work
 import com.application.cadence.presentation.common.ScreenContainer
 import com.application.cadence.presentation.common.formatDuration
 import com.application.cadence.presentation.common.timezoneLabel
@@ -52,6 +54,29 @@ fun StudentProfileScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showArchiveConfirm by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showWorkDialog by remember { mutableStateOf(false) }
+    var editingWork by remember { mutableStateOf<Work?>(null) }
+
+    if (showWorkDialog) {
+        val existing = editingWork
+        WorkDialog(
+            existing = existing,
+            onSave = { date, description, amount, paid ->
+                viewModel.saveWork(existing, date, description, amount, paid)
+                showWorkDialog = false
+            },
+            onDelete = {
+                existing?.let { viewModel.deleteWork(it.id) }
+                showWorkDialog = false
+            },
+            onDismiss = { showWorkDialog = false }
+        )
+    }
+
+    fun openWork(work: Work?) {
+        editingWork = work
+        showWorkDialog = true
+    }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -172,17 +197,25 @@ fun StudentProfileScreen(
                         onClick = { selectedTab = 0 }
                     )
                     TabChip(
-                        label = stringResource(R.string.sprofile_tab_debt),
-                        count = profile.unpaidLessons,
+                        label = stringResource(R.string.sprofile_tab_works),
+                        count = profile.works.size,
                         selected = selectedTab == 1,
-                        highlight = profile.unpaidLessons > 0,
                         modifier = Modifier.weight(1f),
                         onClick = { selectedTab = 1 }
+                    )
+                    val debtCount = profile.unpaidLessons + profile.unpaidWorks
+                    TabChip(
+                        label = stringResource(R.string.sprofile_tab_debt),
+                        count = debtCount,
+                        selected = selectedTab == 2,
+                        highlight = debtCount > 0,
+                        modifier = Modifier.weight(1f),
+                        onClick = { selectedTab = 2 }
                     )
                 }
                 Spacer(Modifier.height(12.dp))
 
-                if (selectedTab == 1 && profile.unpaidLessons > 0) {
+                if (selectedTab == 2 && profile.unpaidLessons + profile.unpaidWorks > 0) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -203,21 +236,53 @@ fun StudentProfileScreen(
                     Spacer(Modifier.height(10.dp))
                 }
 
-                val held = profile.history.filter { it.status == LessonStatus.HELD }
-                val list = if (selectedTab == 0) held else held.filter { !it.paid }
-
-                if (list.isEmpty()) {
+                if (selectedTab == 1) {
                     Text(
-                        if (selectedTab == 0) stringResource(R.string.sprofile_no_held) else stringResource(R.string.sprofile_no_debts),
+                        stringResource(R.string.work_add),
+                        modifier = Modifier.clickable { openWork(null) },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+
+                val held = profile.history.filter { it.status == LessonStatus.HELD }
+                val lessons = when (selectedTab) {
+                    0 -> held
+                    2 -> held.filter { !it.paid }
+                    else -> emptyList()
+                }
+                val works = when (selectedTab) {
+                    1 -> profile.works
+                    2 -> profile.works.filter { !it.paid }
+                    else -> emptyList()
+                }
+
+                if (lessons.isEmpty() && works.isEmpty()) {
+                    Text(
+                        stringResource(
+                            when (selectedTab) {
+                                0 -> R.string.sprofile_no_held
+                                1 -> R.string.sprofile_no_works
+                                else -> R.string.sprofile_no_debts
+                            }
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(list, key = { it.id }) { lesson ->
+                        items(lessons, key = { "l${it.id}" }) { lesson ->
                             LessonRow(
                                 lesson,
                                 onClick = { onLessonClick(lesson.id) },
                                 onPay = { viewModel.markPaid(lesson.id) }
+                            )
+                        }
+                        items(works, key = { "w${it.id}" }) { work ->
+                            WorkRow(
+                                work,
+                                onClick = { openWork(work) },
+                                onPay = { viewModel.markWorkPaid(work) }
                             )
                         }
                     }
@@ -259,6 +324,47 @@ private fun TabChip(
 }
 
 @Composable
+private fun WorkRow(work: Work, onClick: () -> Unit, onPay: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(work.description)
+            Text(
+                "${work.date} · ${work.amount} ₽",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        PaidMark(paid = work.paid, paidText = stringResource(R.string.work_paid), onPay = onPay)
+    }
+}
+
+@Composable
+private fun PaidMark(paid: Boolean, paidText: String, onPay: () -> Unit) {
+    if (paid) {
+        Text(paidText, style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32))
+    } else {
+        Text(
+            stringResource(R.string.paid_label),
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onPay)
+                .background(Color(0xFFE6F3E9))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = Color(0xFF2E7D32)
+        )
+    }
+}
+
+@Composable
 private fun LessonRow(lesson: Lesson, onClick: () -> Unit, onPay: () -> Unit) {
     val ctx = LocalContext.current
     Row(
@@ -281,19 +387,6 @@ private fun LessonRow(lesson: Lesson, onClick: () -> Unit, onPay: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (lesson.paid) {
-            Text(stringResource(R.string.sprofile_paid), style = MaterialTheme.typography.labelSmall, color = Color(0xFF2E7D32))
-        } else {
-            Text(
-                stringResource(R.string.paid_label),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onPay)
-                    .background(Color(0xFFE6F3E9))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color(0xFF2E7D32)
-            )
-        }
+        PaidMark(paid = lesson.paid, paidText = stringResource(R.string.sprofile_paid), onPay = onPay)
     }
 }

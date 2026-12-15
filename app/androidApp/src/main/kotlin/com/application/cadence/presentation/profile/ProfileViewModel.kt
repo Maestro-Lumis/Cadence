@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.StudentRepository
+import com.application.cadence.core.WorkRepository
 import com.application.cadence.presentation.common.DateProvider
 import com.application.cadence.presentation.common.monthNominative
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,26 +27,34 @@ class ProfileViewModel(
     private val ctx: Context,
     studentRepository: StudentRepository,
     lessonRepository: LessonRepository,
+    workRepository: WorkRepository,
     dateProvider: DateProvider
 ) : ViewModel() {
 
     val uiState: StateFlow<ProfileUi> = combine(
         studentRepository.observeAll(),
         lessonRepository.observeAll(),
+        workRepository.observeAll(),
         dateProvider.mskToday
-    ) { students, lessons, mskToday ->
+    ) { students, lessons, works, mskToday ->
         val byId = students.associateBy { it.id }
 
         val unpaid = lessons.filter { it.status == LessonStatus.HELD && !it.paid }
-        val debtTotal = unpaid.sumOf { l -> byId[l.studentId]?.let { (it.hourlyRate * l.durationMinutes) / 60 } ?: 0 }
-        val debtorCount = unpaid.map { it.studentId }.distinct().size
+        val unpaidWorks = works.filter { !it.paid && it.studentId in byId }
+        val debtTotal = unpaid.sumOf { l -> byId[l.studentId]?.let { (it.hourlyRate * l.durationMinutes) / 60 } ?: 0 } +
+            unpaidWorks.sumOf { it.amount }
+        val debtorCount = (unpaid.map { it.studentId } + unpaidWorks.map { it.studentId }).distinct().size
 
         val monthHeld = lessons.filter {
             it.status == LessonStatus.HELD &&
                 it.date.year == mskToday.year &&
                 it.date.monthNumber == mskToday.monthNumber
         }
-        val earned = monthHeld.sumOf { l -> byId[l.studentId]?.let { (it.hourlyRate * l.durationMinutes) / 60 } ?: 0 }
+        val monthWorks = works.filter {
+            it.studentId in byId && it.date.year == mskToday.year && it.date.monthNumber == mskToday.monthNumber
+        }
+        val earned = monthHeld.sumOf { l -> byId[l.studentId]?.let { (it.hourlyRate * l.durationMinutes) / 60 } ?: 0 } +
+            monthWorks.sumOf { it.amount }
 
         ProfileUi(
             studentCount = students.size,
@@ -61,10 +70,11 @@ class ProfileViewModelFactory(
     private val ctx: Context,
     private val studentRepository: StudentRepository,
     private val lessonRepository: LessonRepository,
+    private val workRepository: WorkRepository,
     private val dateProvider: DateProvider
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return ProfileViewModel(ctx, studentRepository, lessonRepository, dateProvider) as T
+        return ProfileViewModel(ctx, studentRepository, lessonRepository, workRepository, dateProvider) as T
     }
 }

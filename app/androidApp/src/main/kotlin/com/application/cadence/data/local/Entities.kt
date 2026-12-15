@@ -54,3 +54,18 @@ data class LessonEntity(
     val paid: Boolean,
     val groupId: Long? = null
 )
+
+@Serializable
+@Entity(
+    tableName = "works",
+    foreignKeys = [ForeignKey(StudentEntity::class, ["id"], ["studentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("studentId")]
+)
+data class WorkEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val studentId: Long,
+    val date: String,
+    val description: String,
+    val amount: Int,
+    val paid: Boolean
+)

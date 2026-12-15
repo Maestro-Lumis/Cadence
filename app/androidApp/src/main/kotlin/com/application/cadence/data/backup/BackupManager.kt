@@ -5,6 +5,7 @@ import com.application.cadence.data.local.AppDatabase
 import com.application.cadence.data.local.LessonEntity
 import com.application.cadence.data.local.ScheduleEntity
 import com.application.cadence.data.local.StudentEntity
+import com.application.cadence.data.local.WorkEntity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -13,7 +14,8 @@ import kotlinx.serialization.json.Json
 data class BackupData(
     val students: List<StudentEntity>,
     val lessons: List<LessonEntity>,
-    val schedules: List<ScheduleEntity>
+    val schedules: List<ScheduleEntity>,
+    val works: List<WorkEntity> = emptyList()
 )
 
 class BackupManager(private val db: AppDatabase) {
@@ -24,7 +26,8 @@ class BackupManager(private val db: AppDatabase) {
         val data = BackupData(
             students = db.studentDao().getAll(),
             lessons = db.lessonDao().getAll(),
-            schedules = db.scheduleDao().getAll()
+            schedules = db.scheduleDao().getAll(),
+            works = db.workDao().getAll()
         )
         return json.encodeToString(data)
     }
@@ -36,6 +39,7 @@ class BackupManager(private val db: AppDatabase) {
             data.students.forEach { db.studentDao().insert(it) }
             data.lessons.forEach { db.lessonDao().insert(it) }
             data.schedules.forEach { db.scheduleDao().insert(it) }
+            data.works.forEach { db.workDao().insert(it) }
         }
     }
 }
