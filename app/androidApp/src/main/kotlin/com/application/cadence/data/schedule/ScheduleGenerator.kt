@@ -1,6 +1,7 @@
 package com.application.cadence.data.schedule
 
 import com.application.cadence.core.Lesson
+import com.application.cadence.core.LessonBreak
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.ScheduleRepository
@@ -27,6 +28,7 @@ object ScheduleGenerator {
         day: Weekday,
         time: String,
         durationMinutes: Int,
+        breaks: List<LessonBreak>,
         fromDate: LocalDate = Clock.System.todayIn(MSK)
     ): Result {
         val parsedTime = runCatching { LocalTime.parse(time) }.getOrNull()
@@ -42,7 +44,7 @@ object ScheduleGenerator {
         var date = fromDate
         while (date <= horizon) {
             val weekday = Weekday.entries[date.dayOfWeek.isoDayNumber - 1]
-            if (weekday == day) {
+            if (weekday == day && breaks.none { it.covers(studentId, date) }) {
                 val dup = existing.any { it.studentId == studentId && it.date == date && it.time == time }
                 if (dup) {
                     skipped++
@@ -69,15 +71,26 @@ object ScheduleGenerator {
     suspend fun topUpAll(
         scheduleRepository: ScheduleRepository,
         lessonRepository: LessonRepository,
+        breaks: List<LessonBreak>,
         studentIds: List<Long>
     ) {
         // Today is already covered when a slot is added; regenerating it would resurrect
         // a lesson at a slot's new time after the slot was edited today.
         val tomorrow = Clock.System.todayIn(MSK).plus(1, DateTimeUnit.DAY)
+        regenerate(scheduleRepository, lessonRepository, breaks, studentIds, tomorrow)
+    }
+
+    suspend fun regenerate(
+        scheduleRepository: ScheduleRepository,
+        lessonRepository: LessonRepository,
+        breaks: List<LessonBreak>,
+        studentIds: List<Long>,
+        fromDate: LocalDate
+    ) {
         for (studentId in studentIds) {
             val slots = scheduleRepository.observeByStudent(studentId).first()
             for (slot in slots.filter { it.active }) {
-                generateForSlot(lessonRepository, studentId, slot.dayOfWeek, slot.time, slot.durationMinutes, tomorrow)
+                generateForSlot(lessonRepository, studentId, slot.dayOfWeek, slot.time, slot.durationMinutes, breaks, fromDate)
             }
         }
     }

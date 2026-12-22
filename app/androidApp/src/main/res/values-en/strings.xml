@@ -232,6 +232,27 @@
     <string name="work_paid">Paid</string>
     <string name="work_err_description">Describe the work</string>
     <string name="work_err_amount">Enter an amount</string>
+
+    <!-- Breaks -->
+    <string name="breaks_title">Breaks</string>
+    <string name="breaks_all_students">All students</string>
+    <string name="sprofile_breaks">Breaks →</string>
+    <string name="profile_breaks_subtitle">days off for everyone</string>
+    <string name="breaks_empty">No breaks</string>
+    <string name="breaks_add_title">New break</string>
+    <string name="breaks_from">From</string>
+    <string name="breaks_to">To</string>
+    <string name="breaks_add">Add break</string>
+    <string name="breaks_err_range">End date is before start date</string>
+    <string name="breaks_confirm_title">Add break?</string>
+    <string name="breaks_confirm_body_zero">There are no scheduled lessons in this period.</string>
+    <string name="breaks_delete_title">Delete break?</string>
+    <string name="breaks_delete_body">Scheduled lessons on these days will come back.</string>
+    <string name="breaks_for_all_tag">for all students</string>
+    <plurals name="breaks_confirm_body">
+        <item quantity="one">%d scheduled lesson in this period will be removed.</item>
+        <item quantity="other">%d scheduled lessons in this period will be removed.</item>
+    </plurals>
     <string name="earnings_debt_label">debt %d ₽</string>
 
     <!-- Report -->

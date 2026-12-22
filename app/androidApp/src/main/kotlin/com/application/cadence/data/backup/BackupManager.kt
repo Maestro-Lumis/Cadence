@@ -2,6 +2,7 @@ package com.application.cadence.data.backup
 
 import androidx.room.withTransaction
 import com.application.cadence.data.local.AppDatabase
+import com.application.cadence.data.local.BreakEntity
 import com.application.cadence.data.local.LessonEntity
 import com.application.cadence.data.local.ScheduleEntity
 import com.application.cadence.data.local.StudentEntity
@@ -15,7 +16,8 @@ data class BackupData(
     val students: List<StudentEntity>,
     val lessons: List<LessonEntity>,
     val schedules: List<ScheduleEntity>,
-    val works: List<WorkEntity> = emptyList()
+    val works: List<WorkEntity> = emptyList(),
+    val breaks: List<BreakEntity> = emptyList()
 )
 
 class BackupManager(private val db: AppDatabase) {
@@ -27,7 +29,8 @@ class BackupManager(private val db: AppDatabase) {
             students = db.studentDao().getAll(),
             lessons = db.lessonDao().getAll(),
             schedules = db.scheduleDao().getAll(),
-            works = db.workDao().getAll()
+            works = db.workDao().getAll(),
+            breaks = db.breakDao().getAll()
         )
         return json.encodeToString(data)
     }
@@ -36,10 +39,12 @@ class BackupManager(private val db: AppDatabase) {
         val data = json.decodeFromString<BackupData>(text)
         db.withTransaction {
             db.studentDao().deleteAll()
+            db.breakDao().deleteAll()
             data.students.forEach { db.studentDao().insert(it) }
             data.lessons.forEach { db.lessonDao().insert(it) }
             data.schedules.forEach { db.scheduleDao().insert(it) }
             data.works.forEach { db.workDao().insert(it) }
+            data.breaks.forEach { db.breakDao().insert(it) }
         }
     }
 }

@@ -46,6 +46,18 @@ data class Lesson(
     val groupId: Long? = null
 )
 
+/** studentId == null means the break applies to every student. */
+@Serializable
+data class LessonBreak(
+    val id: Long,
+    val studentId: Long?,
+    val fromDate: LocalDate,
+    val toDate: LocalDate
+) {
+    fun covers(studentId: Long, date: LocalDate): Boolean =
+        (this.studentId == null || this.studentId == studentId) && date >= fromDate && date <= toDate
+}
+
 @Serializable
 data class Work(
     val id: Long,

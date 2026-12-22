@@ -232,6 +232,27 @@
     <string name="work_paid">Pagado</string>
     <string name="work_err_description">Describe el trabajo</string>
     <string name="work_err_amount">Indica el monto</string>
+
+    <!-- Breaks -->
+    <string name="breaks_title">Pausas</string>
+    <string name="breaks_all_students">Todos los alumnos</string>
+    <string name="sprofile_breaks">Pausas →</string>
+    <string name="profile_breaks_subtitle">días sin clases para todos</string>
+    <string name="breaks_empty">Sin pausas</string>
+    <string name="breaks_add_title">Nueva pausa</string>
+    <string name="breaks_from">Desde</string>
+    <string name="breaks_to">Hasta</string>
+    <string name="breaks_add">Agregar pausa</string>
+    <string name="breaks_err_range">La fecha final es anterior a la inicial</string>
+    <string name="breaks_confirm_title">¿Agregar pausa?</string>
+    <string name="breaks_confirm_body_zero">No hay clases programadas en este período.</string>
+    <string name="breaks_delete_title">¿Eliminar la pausa?</string>
+    <string name="breaks_delete_body">Las clases del horario en esos días volverán.</string>
+    <string name="breaks_for_all_tag">para todos los alumnos</string>
+    <plurals name="breaks_confirm_body">
+        <item quantity="one">Se eliminará %d clase programada de este período.</item>
+        <item quantity="other">Se eliminarán %d clases programadas de este período.</item>
+    </plurals>
     <string name="earnings_debt_label">deuda %d ₽</string>
 
     <!-- Report -->

@@ -34,6 +34,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel,
     onDebts: () -> Unit,
     onEarnings: () -> Unit,
+    onBreaks: () -> Unit,
     onBackup: () -> Unit,
     onSettings: () -> Unit
 ) {
@@ -72,6 +73,13 @@ fun ProfileScreen(
                 title = stringResource(R.string.profile_earnings),
                 subtitle = stringResource(R.string.profile_earnings_summary, state.earningsMonthLabel, state.earningsMonthTotal),
                 onClick = onEarnings
+            )
+            Spacer(Modifier.height(8.dp))
+            HubRow(
+                emoji = "🏖️",
+                title = stringResource(R.string.breaks_title),
+                subtitle = stringResource(R.string.profile_breaks_subtitle),
+                onClick = onBreaks
             )
             Spacer(Modifier.height(8.dp))
             HubRow(

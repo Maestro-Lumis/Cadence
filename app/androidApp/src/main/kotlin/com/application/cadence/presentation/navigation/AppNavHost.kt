@@ -23,6 +23,8 @@ import com.application.cadence.R
 import com.application.cadence.presentation.addlesson.AddLessonScreen
 import com.application.cadence.presentation.addlesson.AddLessonViewModelFactory
 import com.application.cadence.presentation.addstudent.AddStudentScreen
+import com.application.cadence.presentation.breaks.BreaksScreen
+import com.application.cadence.presentation.breaks.BreaksViewModelFactory
 import com.application.cadence.presentation.backup.BackupScreen
 import com.application.cadence.presentation.calendar.CalendarScreen
 import com.application.cadence.presentation.calendar.CalendarViewModelFactory
@@ -141,6 +143,7 @@ fun AppNavHost(app: CadenceApplication) {
                     viewModel = viewModel(factory = factory),
                     onDebts = { navController.navigate(DebtsRoute) },
                     onEarnings = { navController.navigate(EarningsRoute) },
+                    onBreaks = { navController.navigate(BreaksRoute(0L)) },
                     onBackup = { navController.navigate(BackupRoute) },
                     onSettings = { navController.navigate(SettingsRoute) }
                 )
@@ -179,6 +182,7 @@ fun AppNavHost(app: CadenceApplication) {
                     onLessonClick = { lessonId -> navController.navigate(EditLessonRoute(lessonId)) },
                     onScheduleClick = { navController.navigate(ScheduleRoute(route.studentId)) },
                     onReportClick = { navController.navigate(ReportRoute(route.studentId)) },
+                    onBreaksClick = { navController.navigate(BreaksRoute(route.studentId)) },
                     onEditClick = { navController.navigate(EditStudentRoute(route.studentId)) },
                     onDeleted = { navController.popBackStack() }
                 )
@@ -194,8 +198,22 @@ fun AppNavHost(app: CadenceApplication) {
             }
             composable<ScheduleRoute> { backStackEntry ->
                 val route: ScheduleRoute = backStackEntry.toRoute()
-                val factory = ScheduleViewModelFactory(route.studentId, app.scheduleRepository, app.lessonRepository, app.studentRepository)
+                val factory = ScheduleViewModelFactory(route.studentId, app.scheduleRepository, app.lessonRepository, app.breakRepository, app.studentRepository)
                 ScheduleScreen(
+                    viewModel = viewModel(factory = factory),
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<BreaksRoute> { backStackEntry ->
+                val route: BreaksRoute = backStackEntry.toRoute()
+                val factory = BreaksViewModelFactory(
+                    route.studentId.takeIf { it != 0L },
+                    app.studentRepository,
+                    app.lessonRepository,
+                    app.scheduleRepository,
+                    app.breakRepository
+                )
+                BreaksScreen(
                     viewModel = viewModel(factory = factory),
                     onBack = { navController.popBackStack() }
                 )

@@ -49,3 +49,7 @@ data class ReportRoute(val studentId: Long)
 
 @Serializable
 data class EditStudentRoute(val studentId: Long)
+
+/** studentId == 0 shows breaks that apply to every student. */
+@Serializable
+data class BreaksRoute(val studentId: Long)

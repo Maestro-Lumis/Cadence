@@ -240,6 +240,29 @@
     <string name="work_paid">Оплачена</string>
     <string name="work_err_description">Опиши работу</string>
     <string name="work_err_amount">Укажи сумму</string>
+
+    <!-- Breaks -->
+    <string name="breaks_title">Перерывы</string>
+    <string name="breaks_all_students">Все ученики</string>
+    <string name="sprofile_breaks">Перерывы →</string>
+    <string name="profile_breaks_subtitle">дни без занятий для всех</string>
+    <string name="breaks_empty">Перерывов нет</string>
+    <string name="breaks_add_title">Новый перерыв</string>
+    <string name="breaks_from">С</string>
+    <string name="breaks_to">По</string>
+    <string name="breaks_add">Добавить перерыв</string>
+    <string name="breaks_err_range">Дата окончания раньше начала</string>
+    <string name="breaks_confirm_title">Добавить перерыв?</string>
+    <string name="breaks_confirm_body_zero">В этот период запланированных уроков нет.</string>
+    <string name="breaks_delete_title">Удалить перерыв?</string>
+    <string name="breaks_delete_body">Уроки по расписанию в эти дни вернутся.</string>
+    <string name="breaks_for_all_tag">для всех учеников</string>
+    <plurals name="breaks_confirm_body">
+        <item quantity="one">Будет удалён %d запланированный урок в этот период.</item>
+        <item quantity="few">Будут удалены %d запланированных урока в этот период.</item>
+        <item quantity="many">Будут удалены %d запланированных уроков в этот период.</item>
+        <item quantity="other">Будут удалены %d запланированных уроков в этот период.</item>
+    </plurals>
     <string name="earnings_debt_label">долг %d ₽</string>
 
     <!-- Report -->

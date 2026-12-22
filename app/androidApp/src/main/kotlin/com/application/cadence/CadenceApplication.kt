@@ -3,6 +3,7 @@ package com.application.cadence
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
+import com.application.cadence.core.BreakRepository
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.ScheduleRepository
 import com.application.cadence.core.StudentRepository
@@ -19,8 +20,10 @@ import com.application.cadence.data.local.MIGRATION_6_7
 import com.application.cadence.data.local.MIGRATION_7_8
 import com.application.cadence.data.local.MIGRATION_8_9
 import com.application.cadence.data.local.MIGRATION_9_10
+import com.application.cadence.data.local.MIGRATION_10_11
 import com.application.cadence.data.notifications.NotificationScheduler
 import com.application.cadence.presentation.common.LocaleHelper
+import com.application.cadence.data.repository.BreakRepositoryImpl
 import com.application.cadence.data.repository.LessonRepositoryImpl
 import com.application.cadence.data.repository.ScheduleRepositoryImpl
 import com.application.cadence.data.repository.StudentRepositoryImpl
@@ -40,7 +43,7 @@ class CadenceApplication : Application() {
             .addMigrations(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
-                MIGRATION_8_9, MIGRATION_9_10
+                MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11
             )
             .build()
     }
@@ -49,6 +52,7 @@ class CadenceApplication : Application() {
     val lessonRepository: LessonRepository by lazy { LessonRepositoryImpl(database.lessonDao()) }
     val scheduleRepository: ScheduleRepository by lazy { ScheduleRepositoryImpl(database.scheduleDao()) }
     val workRepository: WorkRepository by lazy { WorkRepositoryImpl(database.workDao()) }
+    val breakRepository: BreakRepository by lazy { BreakRepositoryImpl(database.breakDao()) }
     val backupManager: BackupManager by lazy { BackupManager(database) }
     val dateProvider = DateProvider()
 
@@ -68,7 +72,7 @@ class CadenceApplication : Application() {
         }
         appScope.launch {
             val studentIds = studentRepository.observeActive().first().map { it.id }
-            ScheduleGenerator.topUpAll(scheduleRepository, lessonRepository, studentIds)
+            ScheduleGenerator.topUpAll(scheduleRepository, lessonRepository, breakRepository.observeAll().first(), studentIds)
         }
     }
 }

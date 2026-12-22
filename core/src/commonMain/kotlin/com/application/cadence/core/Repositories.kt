@@ -32,6 +32,15 @@ interface LessonRepository {
     suspend fun deleteScheduledBySlot(studentId: Long, fromDate: LocalDate, time: String, dayOfWeek: Weekday)
     suspend fun countScheduledByStudent(studentId: Long, fromDate: LocalDate): Int
     suspend fun deleteScheduledByStudent(studentId: Long, fromDate: LocalDate)
+    /** studentId == null counts/deletes for every student. */
+    suspend fun countScheduledInRange(studentId: Long?, from: LocalDate, to: LocalDate): Int
+    suspend fun deleteScheduledInRange(studentId: Long?, from: LocalDate, to: LocalDate)
+}
+
+interface BreakRepository {
+    fun observeAll(): Flow<List<LessonBreak>>
+    suspend fun add(lessonBreak: LessonBreak): Long
+    suspend fun delete(breakId: Long)
 }
 
 

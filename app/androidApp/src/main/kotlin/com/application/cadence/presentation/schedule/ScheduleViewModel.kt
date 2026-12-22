@@ -3,6 +3,7 @@ package com.application.cadence.presentation.schedule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.application.cadence.core.BreakRepository
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.Schedule
 import com.application.cadence.core.ScheduleRepository
@@ -13,6 +14,7 @@ import com.application.cadence.data.schedule.ScheduleGenerator
 import com.application.cadence.presentation.common.MSK
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,6 +29,7 @@ class ScheduleViewModel(
     private val studentId: Long,
     private val scheduleRepository: ScheduleRepository,
     private val lessonRepository: LessonRepository,
+    private val breakRepository: BreakRepository,
     studentRepository: StudentRepository
 ) : ViewModel() {
 
@@ -50,7 +53,8 @@ class ScheduleViewModel(
                     active = true
                 )
             )
-            val result = ScheduleGenerator.generateForSlot(lessonRepository, studentId, day, time, durationMinutes)
+            val breaks = breakRepository.observeAll().first()
+            val result = ScheduleGenerator.generateForSlot(lessonRepository, studentId, day, time, durationMinutes, breaks)
             onResult(GenerationResult(result.created, result.skipped))
         }
     }
@@ -67,7 +71,8 @@ class ScheduleViewModel(
             val tomorrow = Clock.System.todayIn(MSK).plus(1, DateTimeUnit.DAY)
             lessonRepository.deleteScheduledBySlot(studentId, tomorrow, slot.time, slot.dayOfWeek)
             scheduleRepository.update(slot.copy(dayOfWeek = day, time = time, durationMinutes = durationMinutes))
-            val result = ScheduleGenerator.generateForSlot(lessonRepository, studentId, day, time, durationMinutes, tomorrow)
+            val breaks = breakRepository.observeAll().first()
+            val result = ScheduleGenerator.generateForSlot(lessonRepository, studentId, day, time, durationMinutes, breaks, tomorrow)
             onResult(GenerationResult(result.created, result.skipped))
         }
     }
@@ -109,10 +114,11 @@ class ScheduleViewModelFactory(
     private val studentId: Long,
     private val scheduleRepository: ScheduleRepository,
     private val lessonRepository: LessonRepository,
+    private val breakRepository: BreakRepository,
     private val studentRepository: StudentRepository
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return ScheduleViewModel(studentId, scheduleRepository, lessonRepository, studentRepository) as T
+        return ScheduleViewModel(studentId, scheduleRepository, lessonRepository, breakRepository, studentRepository) as T
     }
 }

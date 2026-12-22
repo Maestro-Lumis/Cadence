@@ -88,6 +88,30 @@ interface LessonDao {
 
     @Query("SELECT COUNT(*) FROM lessons WHERE studentId = :studentId AND status = 'SCHEDULED' AND date >= :fromDate")
     suspend fun countScheduledByStudent(studentId: Long, fromDate: String): Int
+
+    @Query("SELECT COUNT(*) FROM lessons WHERE studentId = :studentId AND status = 'SCHEDULED' AND date >= :from AND date <= :to")
+    suspend fun countScheduledInRange(studentId: Long, from: String, to: String): Int
+
+    @Query("DELETE FROM lessons WHERE studentId = :studentId AND status = 'SCHEDULED' AND date >= :from AND date <= :to")
+    suspend fun deleteScheduledInRange(studentId: Long, from: String, to: String)
+
+    @Query("SELECT COUNT(*) FROM lessons WHERE status = 'SCHEDULED' AND date >= :from AND date <= :to")
+    suspend fun countScheduledInRangeAll(from: String, to: String): Int
+
+    @Query("DELETE FROM lessons WHERE status = 'SCHEDULED' AND date >= :from AND date <= :to")
+    suspend fun deleteScheduledInRangeAll(from: String, to: String)
+}
+
+@Dao
+interface BreakDao {
+    @Query("SELECT * FROM breaks ORDER BY fromDate")
+    fun observeAll(): Flow<List<BreakEntity>>
+
+    @Query("SELECT * FROM breaks") suspend fun getAll(): List<BreakEntity>
+    @Query("DELETE FROM breaks") suspend fun deleteAll()
+
+    @Insert suspend fun insert(b: BreakEntity): Long
+    @Query("DELETE FROM breaks WHERE id = :id") suspend fun deleteById(id: Long)
 }
 
 @Dao
@@ -122,14 +146,29 @@ interface WorkDao {
 }
 
 @Database(
-    entities = [StudentEntity::class, LessonEntity::class, ScheduleEntity::class, WorkEntity::class],
-    version = 10
+    entities = [StudentEntity::class, LessonEntity::class, ScheduleEntity::class, WorkEntity::class, BreakEntity::class],
+    version = 11
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun studentDao(): StudentDao
     abstract fun lessonDao(): LessonDao
     abstract fun scheduleDao(): ScheduleDao
     abstract fun workDao(): WorkDao
+    abstract fun breakDao(): BreakDao
+}
+
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `breaks` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`studentId` INTEGER, " +
+                "`fromDate` TEXT NOT NULL, " +
+                "`toDate` TEXT NOT NULL, " +
+                "FOREIGN KEY(`studentId`) REFERENCES `students`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_breaks_studentId` ON `breaks` (`studentId`)")
+    }
 }
 
 val MIGRATION_9_10 = object : Migration(9, 10) {

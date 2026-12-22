@@ -1,11 +1,13 @@
 package com.application.cadence.data.mapper
 
 import com.application.cadence.core.Lesson
+import com.application.cadence.core.LessonBreak
 import com.application.cadence.core.LessonStatus
 import com.application.cadence.core.Schedule
 import com.application.cadence.core.Student
 import com.application.cadence.core.Weekday
 import com.application.cadence.core.Work
+import com.application.cadence.data.local.BreakEntity
 import com.application.cadence.data.local.LessonEntity
 import com.application.cadence.data.local.ScheduleEntity
 import com.application.cadence.data.local.StudentEntity
@@ -62,6 +64,20 @@ fun Lesson.toEntity() = LessonEntity(
     packageId = packageId,
     paid = paid,
     groupId = groupId
+)
+
+fun BreakEntity.toDomain() = LessonBreak(
+    id = id,
+    studentId = studentId,
+    fromDate = LocalDate.parse(fromDate),
+    toDate = LocalDate.parse(toDate)
+)
+
+fun LessonBreak.toEntity() = BreakEntity(
+    id = id,
+    studentId = studentId,
+    fromDate = fromDate.toString(),
+    toDate = toDate.toString()
 )
 
 fun WorkEntity.toDomain() = Work(

@@ -57,6 +57,19 @@ data class LessonEntity(
 
 @Serializable
 @Entity(
+    tableName = "breaks",
+    foreignKeys = [ForeignKey(StudentEntity::class, ["id"], ["studentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("studentId")]
+)
+data class BreakEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val studentId: Long?,
+    val fromDate: String,
+    val toDate: String
+)
+
+@Serializable
+@Entity(
     tableName = "works",
     foreignKeys = [ForeignKey(StudentEntity::class, ["id"], ["studentId"], onDelete = ForeignKey.CASCADE)],
     indices = [Index("studentId")]

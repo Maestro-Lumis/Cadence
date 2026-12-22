@@ -46,6 +46,7 @@ fun StudentProfileScreen(
     onLessonClick: (Long) -> Unit,
     onScheduleClick: () -> Unit,
     onReportClick: () -> Unit,
+    onBreaksClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleted: () -> Unit
 ) {
@@ -182,6 +183,12 @@ fun StudentProfileScreen(
                     Text(
                         stringResource(R.string.sprofile_report),
                         modifier = Modifier.clickable { onReportClick() },
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        stringResource(R.string.sprofile_breaks),
+                        modifier = Modifier.clickable { onBreaksClick() },
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelLarge
                     )

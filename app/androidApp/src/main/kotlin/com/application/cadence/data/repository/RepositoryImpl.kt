@@ -1,12 +1,15 @@
 package com.application.cadence.data.repository
 
+import com.application.cadence.data.local.BreakDao
 import com.application.cadence.data.local.LessonDao
 import com.application.cadence.data.local.ScheduleDao
 import com.application.cadence.data.local.StudentDao
 import com.application.cadence.data.local.WorkDao
 import com.application.cadence.data.mapper.toDomain
 import com.application.cadence.data.mapper.toEntity
+import com.application.cadence.core.BreakRepository
 import com.application.cadence.core.Lesson
+import com.application.cadence.core.LessonBreak
 import com.application.cadence.core.LessonRepository
 import com.application.cadence.core.Schedule
 import com.application.cadence.core.ScheduleRepository
@@ -87,6 +90,22 @@ class LessonRepositoryImpl(private val dao: LessonDao) : LessonRepository {
 
     override suspend fun deleteScheduledByStudent(studentId: Long, fromDate: LocalDate) =
         dao.deleteScheduledByStudent(studentId, fromDate.toString())
+
+    override suspend fun countScheduledInRange(studentId: Long?, from: LocalDate, to: LocalDate): Int =
+        if (studentId == null) dao.countScheduledInRangeAll(from.toString(), to.toString())
+        else dao.countScheduledInRange(studentId, from.toString(), to.toString())
+
+    override suspend fun deleteScheduledInRange(studentId: Long?, from: LocalDate, to: LocalDate) =
+        if (studentId == null) dao.deleteScheduledInRangeAll(from.toString(), to.toString())
+        else dao.deleteScheduledInRange(studentId, from.toString(), to.toString())
+}
+
+class BreakRepositoryImpl(private val dao: BreakDao) : BreakRepository {
+    override fun observeAll(): Flow<List<LessonBreak>> =
+        dao.observeAll().map { list -> list.map { it.toDomain() } }
+
+    override suspend fun add(lessonBreak: LessonBreak) = dao.insert(lessonBreak.toEntity())
+    override suspend fun delete(breakId: Long) = dao.deleteById(breakId)
 }
 
 class ScheduleRepositoryImpl(private val dao: ScheduleDao) : ScheduleRepository {
