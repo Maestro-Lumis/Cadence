@@ -94,6 +94,10 @@
 
     <!-- What\'s New -->
     <string name="whatsnew_title">Novedades</string>
+    <string name="whatsnew_v1100_title">Versión 1.10.0</string>
+    <string name="whatsnew_v1100_1">Pausas: elige un rango de fechas y las clases de esos días se quitan solas — Pausas → en el perfil del alumno</string>
+    <string name="whatsnew_v1100_2">Una pausa para todos los alumnos — en la pestaña Perfil</string>
+
     <string name="whatsnew_v190_title">Versión 1.9.0</string>
     <string name="whatsnew_v190_1">Trabajos: tareas puntuales con monto fijo — pestaña Trabajos en el perfil del alumno</string>
     <string name="whatsnew_v190_2">Los trabajos se cuentan en ingresos y deudas</string>

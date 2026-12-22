@@ -94,6 +94,10 @@
 
     <!-- What\'s New -->
     <string name="whatsnew_title">What\'s new</string>
+    <string name="whatsnew_v1100_title">Version 1.10.0</string>
+    <string name="whatsnew_v1100_1">Breaks: pick a date range and lessons on those days are removed automatically — Breaks → in a student\'s profile</string>
+    <string name="whatsnew_v1100_2">A break for all students — in the Profile tab</string>
+
     <string name="whatsnew_v190_title">Version 1.9.0</string>
     <string name="whatsnew_v190_1">Work: one-off tasks with a fixed amount — the Work tab in a student\'s profile</string>
     <string name="whatsnew_v190_2">Work is counted in earnings and debts</string>

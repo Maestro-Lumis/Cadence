@@ -102,6 +102,10 @@
 
     <!-- What\'s New -->
     <string name="whatsnew_title">Что нового</string>
+    <string name="whatsnew_v1100_title">Версия 1.10.0</string>
+    <string name="whatsnew_v1100_1">Перерывы: укажи даты «с … по …», и уроки в эти дни уберутся сами — «Перерывы →» в карточке ученика</string>
+    <string name="whatsnew_v1100_2">Общий перерыв для всех учеников — во вкладке «Профиль»</string>
+
     <string name="whatsnew_v190_title">Версия 1.9.0</string>
     <string name="whatsnew_v190_1">Работы: разовые задания с фиксированной суммой — вкладка «Работы» в карточке ученика</string>
     <string name="whatsnew_v190_2">Работы учитываются в заработке и долгах</string>

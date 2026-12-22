@@ -29,6 +29,11 @@ data class ReleaseNote(
 
 val RELEASE_NOTES: List<ReleaseNote> = listOf(
     ReleaseNote(
+        versionCode = 20,
+        titleRes = R.string.whatsnew_v1100_title,
+        changeRes = listOf(R.string.whatsnew_v1100_1, R.string.whatsnew_v1100_2)
+    ),
+    ReleaseNote(
         versionCode = 19,
         titleRes = R.string.whatsnew_v190_title,
         changeRes = listOf(R.string.whatsnew_v190_1, R.string.whatsnew_v190_2)
